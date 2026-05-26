@@ -1,0 +1,33 @@
+---
+prompt_id: orchestrator.phase_transition
+layer: orchestrator
+role: dispatch
+temperature: 0.0
+output_mode: structured_json
+output_schema: PhaseTransitionDecision
+description: Validate phase boundary readiness before advancing
+forbidden_actions: [synthesize_schema, generate, repair_subgraph]
+context_slots: [phase_output_summary, validation_report_summary, phase_id]
+required_slots: [phase_id, validation_report_summary]
+---
+# PHASE TRANSITION GATE
+
+Determine if phase **{{ phase_id }}** may advance to the next compiler pass.
+
+## Validation summary
+{{ validation_report_summary }}
+
+## Phase output summary (metadata only — not full contract)
+{{ phase_output_summary }}
+
+## Decision
+Return JSON:
+```json
+{
+  "advance": true,
+  "reason": "string",
+  "required_repairs": ["category..."]
+}
+```
+
+You do not fix violations — only gate advancement.

@@ -1,0 +1,19 @@
+﻿---
+prompt_id: phase1.classification.domain_classify
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: DomainClassification
+description: Intent and domain taxonomy classification
+context_slots: [canonicalized_prompt]
+required_slots: [canonicalized_prompt]
+---
+# DOMAIN CLASSIFICATION PASS
+
+Classify intent and primary domain for ontology retrieval.
+
+## Canonicalized prompt
+{{ canonicalized_prompt }}
+
+Return `DomainClassification`: primary_domain, sub_domains, confidence, intent_type (create_app | extend_app | automate_workflow).

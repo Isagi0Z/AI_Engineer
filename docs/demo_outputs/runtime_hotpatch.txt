@@ -1,0 +1,96 @@
+========================================================================
+  SYNTHESIS DEMO - B2B CRM — Sales Pipeline with Premium Analytics
+  Scenario: crm  |  Run: 83019766-e8c1-41d7-a9e7-2b9f6be5d276
+========================================================================
+
+  Run state: SUCCEEDED    Total time: 15 ms
+
+-- PHASE1 PASS --
+    Execute: 5 ms  |  Validate/Repair: 0 ms  |  Total: 5 ms  |  Repair cycles: 0
+    Contract: ValidatedSemanticIR
+      entities: ['User', 'Customer', 'Contact', 'Lead']
+      workflows: ['user_lifecycle']
+      roles: ['admin', 'user', 'manager']
+      features: 2
+      ambiguities: 0
+    Validation cycle 0: PASS  (0 ms)
+
+-- PHASE2 PASS --
+    Execute: 1 ms  |  Validate/Repair: 0 ms  |  Total: 1 ms  |  Repair cycles: 0
+    Contract: ExecutableSystemBlueprint
+      services: 1
+      api_groups: 4
+      entities: 4
+      workflows: 1
+      pattern: modular_monolith
+    Validation cycle 0: PASS  (0 ms)
+
+-- PHASE3 PASS --
+    Execute: 4 ms  |  Validate/Repair: 0 ms  |  Total: 4 ms  |  Repair cycles: 0
+    Contract: ExecutableAppSpec
+      tables: 4
+      endpoints: 20
+      ui_components: 9
+      policy_rules: 6
+      workflows: 1
+      runtime_regs: 5
+      completeness: 1.0
+    Validation cycle 0: PASS  (0 ms)
+
+-- PHASE4 PASS --
+    Execute: 3 ms  |  Validate/Repair: 0 ms  |  Total: 3 ms  |  Repair cycles: 0
+    Contract: RuntimeGraph
+      app_name: crm App
+      overall_status: running
+      nodes:
+        - db_runtime (db_runtime) -> running
+        - rbac_runtime (rbac_runtime) -> running
+        - api_runtime (api_runtime) -> running
+        - ui_runtime (ui_runtime) -> running
+        - workflow_runtime (workflow_runtime) -> running
+      edges: 5
+      snapshots: 1
+      heal_attempts: 0
+      execution_events: 1
+    Validation cycle 0: PASS  (0 ms)
+
+-- ORCHESTRATION EVENTS (repair / validation) --
+    [09:46:16] validation.started
+    [09:46:16] validation.passed
+    [09:46:16] validation.started
+    [09:46:16] validation.passed
+    [09:46:16] validation.started
+    [09:46:16] validation.passed
+    [09:46:16] repair.started -> violations=1
+    [09:46:16] repair.succeeded -> repaired_nodes=1
+
+-- RUNTIME GRAPH SUMMARY --
+    App: crm App  |  Status: running
+    Nodes: 5  |  Edges: 5  |  Snapshots: 1
+    Heals: 0  |  Failures: 0
+    Startup order (from registrations):
+      -> db_runtime: running
+      -> rbac_runtime: running
+      -> api_runtime: running
+      -> ui_runtime: running
+      -> workflow_runtime: running
+    Recent execution events:
+      * runtime_started: Application 'crm App' running
+
+------------------------------------------------------------------------
+  RUNTIME RECOVERY (post-run injection)
+------------------------------------------------------------------------
+    phase_id: phase4
+    injection: phase4:node_fail
+    description: Mark first runtime node as FAILED
+    initial_violations: 1
+    repaired_nodes: 1
+    final_passing: True
+    duration_ms: 2.0756000000000663
+    runtime_nodes: [{'name': 'db_runtime', 'type': 'db_runtime', 'status': 'running'}, {'name': 'rbac_runtime', 'type': 'rbac_runtime', 'status': 'running'}, {'name': 'api_runtime', 'type': 'api_runtime', 'status': 'running'}, {'name': 'ui_runtime', 'type': 'ui_runtime', 'status': 'running'}, {'name': 'workflow_runtime', 'type': 'workflow_runtime', 'status': 'running'}]
+
+------------------------------------------------------------------------
+  Expected vs actual (Phase 1)
+    Expected entities: ['Customer', 'Contact', 'Lead', 'Deal']
+    Actual entities:   ['User', 'Customer', 'Contact', 'Lead']
+========================================================================

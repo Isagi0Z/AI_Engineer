@@ -1,0 +1,21 @@
+﻿---
+prompt_id: phase2.reasoning.domain_resolution
+layer: agent
+role: generate
+phase: phase2
+temperature: 0.1
+output_schema: DomainArchitectureMapping
+context_slots: [semantic_ir_slice, architectural_reasoning]
+required_slots: [semantic_ir_slice]
+---
+# DOMAIN ARCHITECTURE RESOLUTION PASS
+
+Map domain semantics to architecture primitives (services, modules, integration style).
+
+## Semantic IR
+{{ semantic_ir_slice }}
+
+## Architectural reasoning
+{{ architectural_reasoning }}
+
+Return `DomainArchitectureMapping` — no API/DB contracts.

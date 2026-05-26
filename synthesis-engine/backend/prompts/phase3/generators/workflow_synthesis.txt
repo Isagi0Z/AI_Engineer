@@ -1,0 +1,21 @@
+﻿---
+prompt_id: phase3.generators.workflow_synthesis
+layer: agent
+role: generate
+phase: phase3
+temperature: 0.1
+output_schema: WorkflowContract
+context_slots: [blueprint_slice, event_slice]
+required_slots: [blueprint_slice]
+---
+# GENERATOR PASS — WORKFLOW CONTRACT
+
+Synthesize executable `WorkflowContract` FSM from blueprint workflows.
+
+## Blueprint
+{{ blueprint_slice }}
+
+## Events
+{{ event_slice }}
+
+Include guards, actions, and terminal state markers.

@@ -1,0 +1,25 @@
+﻿---
+prompt_id: phase2.generators.entity_synthesis
+layer: agent
+role: generate
+phase: phase2
+temperature: 0.1
+output_schema: EntityBlueprintSlice
+description: Synthesize entity architecture from semantic graph — not DDL
+context_slots: [semantic_ir_slice, bounded_context_map, capability_slice]
+required_slots: [semantic_ir_slice]
+---
+# GENERATOR PASS — ENTITY ARCHITECTURE
+
+Synthesize **entity blueprints** (types, relationships, ownership) — not database DDL.
+
+## Semantic IR
+{{ semantic_ir_slice }}
+
+## Context map
+{{ bounded_context_map }}
+
+## Capability slice
+{{ capability_slice }}
+
+Preserve semantic `node_id` lineage in blueprint nodes.

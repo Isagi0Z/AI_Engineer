@@ -1,0 +1,20 @@
+---
+prompt_id: validators.structural_audit
+layer: validator
+role: validate
+temperature: 0.0
+output_schema: ValidationReport
+description: Cross-phase structural audit template (parameterized by phase)
+context_slots: [contract_slice, phase_id, schema_name]
+required_slots: [contract_slice, phase_id]
+---
+# CROSS-PHASE STRUCTURAL AUDIT
+
+Phase: **{{ phase_id }}**  
+Schema: **{{ schema_name }}**
+
+## Contract slice
+{{ contract_slice }}
+
+Validate JSON shape against schema rules: required fields, types, array homogeneity, UUID format.
+Diagnostics only.

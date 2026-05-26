@@ -1,0 +1,26 @@
+﻿---
+prompt_id: phase1.agents.rbac_extract
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: RBACAgentOutput
+description: RBAC role and permission extraction agent
+forbidden_actions: [validate, repair, api_implementation]
+context_slots: [canonicalized_prompt, planner_subtree, dependency_slice]
+required_slots: [canonicalized_prompt]
+---
+# AGENT PASS — RBAC EXTRACTION
+
+Extract **roles, actors, permissions, and resource boundaries**.
+
+## Canonicalized prompt
+{{ canonicalized_prompt }}
+
+## Planner subtree
+{{ planner_subtree }}
+
+## Dependency slice
+{{ dependency_slice }}
+
+Return `RBACAgentOutput`. Link permissions to entity `node_id` references where applicable.

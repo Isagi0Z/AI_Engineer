@@ -1,0 +1,21 @@
+﻿---
+prompt_id: phase3.generators.rbac_synthesis
+layer: agent
+role: generate
+phase: phase3
+temperature: 0.1
+output_schema: RBACContract
+context_slots: [blueprint_slice, api_schema_slice]
+required_slots: [blueprint_slice]
+---
+# GENERATOR PASS — RBAC CONTRACT
+
+Synthesize enforceable `RBACContract` from architecture policies.
+
+## Blueprint
+{{ blueprint_slice }}
+
+## API contract slice
+{{ api_schema_slice }}
+
+Map permissions to routes and resources by id.

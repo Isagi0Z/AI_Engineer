@@ -1,0 +1,24 @@
+---
+prompt_id: phase1.validators.semantic_validator
+layer: validator
+role: validate
+phase: phase1
+temperature: 0.0
+output_schema: ValidationReport
+description: Semantic consistency validation against ontology
+forbidden_actions: [generate, repair]
+context_slots: [semantic_ir_slice, ontology_snippets]
+required_slots: [semantic_ir_slice]
+---
+# VALIDATOR PASS — SEMANTIC CONSISTENCY
+
+Validate meaning-level alignment with ontology and cross-agent consistency.
+
+## IR slice
+{{ semantic_ir_slice }}
+
+## Ontology
+{{ ontology_snippets }}
+
+Flag contradictions, undefined domain terms, incompatible workflow-RBAC pairings.
+Do not output corrected IR.

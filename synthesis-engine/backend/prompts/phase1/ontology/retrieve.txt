@@ -1,0 +1,28 @@
+﻿---
+prompt_id: phase1.ontology.retrieve
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.0
+output_schema: OntologyContextPack
+description: Ontology-guided retrieval context assembly (not extraction)
+context_slots: [domain_classification, canonicalized_prompt]
+required_slots: [domain_classification]
+tool_affinity: [faiss_retriever, sentence_transformer]
+mcp_tool_slots: [mcp_vector_search_results]
+---
+# ONTOLOGY RETRIEVAL PASS
+
+Assemble **ontology context** for planners and agents — do not extract application semantics here.
+
+## Domain classification
+{{ domain_classification }}
+
+## Query
+{{ canonicalized_prompt }}
+
+## Vector results (if present)
+{{ mcp_vector_search_results }}
+
+Return `OntologyContextPack`: relevant ontology entries, relationship hints, glossary terms.
+Cite ontology entry ids — do not invent ontology nodes.

@@ -1,0 +1,25 @@
+---
+prompt_id: phase4.phase_pass
+layer: phase
+role: system
+phase: phase4
+temperature: 0.1
+output_mode: none
+description: Phase 4 pass header — Runtime Compilation & Execution
+forbidden_actions: [semantic_extraction, blueprint_redesign]
+context_slots: [app_spec_summary]
+---
+# PHASE 4 PASS — RUNTIME COMPILATION & EXECUTION ENGINE
+
+**Input:** `ExecutableAppSpec`  
+**Output:** `RuntimeGraph` / live application state
+
+## Pass scope
+- Assemble interpreters, resolve runtime dependencies, orchestrate events
+- Runtime validation and self-healing hot patches
+
+## Context summary
+{{ app_spec_summary }}
+
+## Out of scope
+- Changing semantic IR or blueprint unless escalated to earlier phases

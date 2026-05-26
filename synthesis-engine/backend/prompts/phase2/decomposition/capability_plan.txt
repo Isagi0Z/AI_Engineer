@@ -1,0 +1,21 @@
+﻿---
+prompt_id: phase2.decomposition.capability_plan
+layer: agent
+role: generate
+phase: phase2
+temperature: 0.1
+output_schema: CapabilityDependencyGraph
+context_slots: [bounded_context_map, semantic_ir_slice]
+required_slots: [bounded_context_map]
+---
+# CAPABILITY DEPENDENCY PLANNER
+
+Build capability DAG across bounded contexts.
+
+## Bounded contexts
+{{ bounded_context_map }}
+
+## Semantic IR
+{{ semantic_ir_slice }}
+
+Return `CapabilityDependencyGraph` with topological hints for Phase 3 generators.

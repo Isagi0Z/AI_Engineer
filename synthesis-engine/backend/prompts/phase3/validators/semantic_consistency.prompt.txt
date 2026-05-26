@@ -1,0 +1,22 @@
+---
+prompt_id: phase3.validators.semantic_consistency
+layer: validator
+role: validate
+phase: phase3
+temperature: 0.0
+output_schema: ValidationReport
+context_slots: [app_spec_slice, cross_contract_graph]
+required_slots: [app_spec_slice]
+forbidden_actions: [generate, repair]
+---
+# VALIDATOR PASS — CROSS-CONTRACT SEMANTIC CONSISTENCY
+
+Validate type alignment across DB, API, and UI contracts.
+
+## App spec slice
+{{ app_spec_slice }}
+
+## Cross-contract graph
+{{ cross_contract_graph }}
+
+Report field type mismatches with `affected_node_ids` on both sides.

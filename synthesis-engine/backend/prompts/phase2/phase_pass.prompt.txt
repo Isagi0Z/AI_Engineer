@@ -1,0 +1,26 @@
+---
+prompt_id: phase2.phase_pass
+layer: phase
+role: system
+phase: phase2
+temperature: 0.0
+output_mode: none
+description: Phase 2 pass header — Architectural Synthesis Engine
+forbidden_actions: [extract_raw_semantics, emit_openapi, emit_ddl]
+context_slots: [semantic_ir_summary]
+---
+# PHASE 2 PASS — ARCHITECTURAL SYNTHESIS ENGINE
+
+**Input:** `ValidatedSemanticIR`  
+**Output:** `ExecutableSystemBlueprint`
+
+## Pass scope
+- Architectural reasoning, bounded contexts, capability DAG
+- Entity/workflow/RBAC/API **topology** (not executable contracts)
+
+## Context summary
+{{ semantic_ir_summary }}
+
+## Out of scope
+- Executable DB/API/UI contracts (Phase 3)
+- Live runtime nodes (Phase 4)

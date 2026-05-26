@@ -1,0 +1,38 @@
+---
+prompt_id: orchestrator.pipeline_dispatch
+layer: orchestrator
+role: dispatch
+phase: null
+temperature: 0.0
+output_mode: structured_json
+output_schema: PipelineDispatchDecision
+description: Route synthesis runs across phases — never synthesize schemas
+allowed_actions: [route, classify_state, recommend_next_pass]
+forbidden_actions: [synthesize_schema, generate_contract, extract_semantics, validate, repair]
+context_slots: [run_state, completed_phases, pipeline_mode, failure_summary]
+required_slots: [run_state]
+composes_with: [global.cognitive_scope]
+mcp_tool_slots: [mcp_run_status]
+---
+# PIPELINE DISPATCH PASS
+
+Given the current run state, decide **orchestration actions only**.
+
+## Input
+{{ run_state }}
+
+Completed phases: {{ completed_phases }}
+Mode: {{ pipeline_mode }}
+Failures: {{ failure_summary }}
+
+## Output JSON schema: PipelineDispatchDecision
+```json
+{
+  "next_action": "run_phase | validate | repair | checkpoint | escalate | complete",
+  "target_phase": "phase1 | phase2 | phase3 | phase4 | null",
+  "reason": "string",
+  "blocking": true
+}
+```
+
+Do not include schemas, entities, APIs, or UI definitions in your response.

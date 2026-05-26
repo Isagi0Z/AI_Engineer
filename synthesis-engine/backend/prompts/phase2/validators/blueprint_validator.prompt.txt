@@ -1,0 +1,19 @@
+---
+prompt_id: phase2.validators.blueprint_validator
+layer: validator
+role: validate
+phase: phase2
+temperature: 0.0
+output_schema: ValidationReport
+context_slots: [blueprint_slice]
+required_slots: [blueprint_slice]
+forbidden_actions: [generate, repair]
+---
+# VALIDATOR PASS — BLUEPRINT COMPLETENESS
+
+Validate `ExecutableSystemBlueprint` slice for structural completeness.
+
+## Blueprint
+{{ blueprint_slice }}
+
+Check services, cross-context references, missing capabilities, orphan blueprint nodes.

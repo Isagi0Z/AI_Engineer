@@ -1,0 +1,31 @@
+---
+prompt_id: runtime.hot_reload
+layer: runtime
+role: repair
+phase: phase4
+temperature: 0.1
+output_mode: patch_delta
+output_schema: RepairResult
+description: Hot-reload repair for failed runtime nodes only
+forbidden_actions: [full_app_restart, semantic_regeneration]
+context_slots: [repair_subgraph, target_node_ids, validation_violations, changed_contract_ids]
+required_slots: [repair_subgraph, target_node_ids]
+---
+# RUNTIME HOT-RELOAD REPAIR PASS
+
+Reload **only** runtime nodes in `target_node_ids` whose contracts changed.
+
+## Targets
+{{ target_node_ids }}
+
+## Changed contracts
+{{ changed_contract_ids }}
+
+## Subgraph
+{{ repair_subgraph }}
+
+## Violations
+{{ validation_violations }}
+
+Return `RepairResult` with `patched_values` for affected runtime nodes only.
+Preserve healthy nodes — list in `preserved_node_ids`.

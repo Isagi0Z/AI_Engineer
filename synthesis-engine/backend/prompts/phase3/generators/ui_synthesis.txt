@@ -1,0 +1,27 @@
+﻿---
+prompt_id: phase3.generators.ui_synthesis
+layer: agent
+role: generate
+phase: phase3
+temperature: 0.1
+output_schema: UISchemaContract
+context_slots: [blueprint_slice, db_schema_slice, feature_slice, canonical_types]
+required_slots: [blueprint_slice]
+---
+# GENERATOR PASS — UI SCHEMA CONTRACT
+
+Synthesize `UISchemaContract` for dynamic renderer — not React source code.
+
+## Blueprint
+{{ blueprint_slice }}
+
+## DB schema
+{{ db_schema_slice }}
+
+## Features
+{{ feature_slice }}
+
+## Types
+{{ canonical_types }}
+
+Bind form fields to entity `node_id` / field paths.

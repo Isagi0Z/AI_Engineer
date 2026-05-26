@@ -1,0 +1,21 @@
+﻿---
+prompt_id: phase2.generators.workflow_generation
+layer: agent
+role: generate
+phase: phase2
+temperature: 0.1
+output_schema: WorkflowBlueprintSlice
+context_slots: [semantic_ir_slice, entity_blueprint_slice]
+required_slots: [semantic_ir_slice]
+---
+# GENERATOR PASS — WORKFLOW ARCHITECTURE
+
+Design FSM / stateflow blueprints from semantic workflows.
+
+## Semantic IR
+{{ semantic_ir_slice }}
+
+## Entity blueprint slice
+{{ entity_blueprint_slice }}
+
+Verify reachability and terminal states at blueprint level.

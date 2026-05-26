@@ -1,0 +1,29 @@
+﻿---
+prompt_id: phase1.agents.feature_extract
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: FeatureAgentOutput
+description: Feature and capability extraction agent
+forbidden_actions: [validate, repair, db_schema, api_routes]
+context_slots: [canonicalized_prompt, planner_subtree, ontology_snippets, dependency_slice]
+required_slots: [canonicalized_prompt]
+---
+# AGENT PASS — FEATURE EXTRACTION
+
+Extract **user-facing features and capabilities** linked to entities by `node_id` references.
+
+## Canonicalized prompt
+{{ canonicalized_prompt }}
+
+## Planner subtree
+{{ planner_subtree }}
+
+## Ontology hints
+{{ ontology_snippets }}
+
+## Dependency slice
+{{ dependency_slice }}
+
+Return `FeatureAgentOutput` only.

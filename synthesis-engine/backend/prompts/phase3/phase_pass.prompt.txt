@@ -1,0 +1,26 @@
+---
+prompt_id: phase3.phase_pass
+layer: phase
+role: system
+phase: phase3
+temperature: 0.1
+output_mode: none
+description: Phase 3 pass header — Executable Schema Synthesis
+forbidden_actions: [semantic_extraction, start_runtime]
+context_slots: [blueprint_summary]
+---
+# PHASE 3 PASS — EXECUTABLE SCHEMA SYNTHESIS ENGINE
+
+**Input:** `ExecutableSystemBlueprint`  
+**Output:** `ExecutableAppSpec`
+
+## Pass scope
+- Deterministic contract synthesis: DB, API, UI, RBAC, Workflow
+- Canonical type resolution and cross-contract dependency graph
+
+## Context summary
+{{ blueprint_summary }}
+
+## Out of scope
+- Process execution / hot reload (Phase 4)
+- Re-interpreting user natural language (Phase 1)

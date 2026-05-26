@@ -1,0 +1,21 @@
+﻿---
+prompt_id: phase2.generators.rbac_architecture
+layer: agent
+role: generate
+phase: phase2
+temperature: 0.1
+output_schema: RBACArchitectureSlice
+context_slots: [semantic_ir_slice, entity_blueprint_slice]
+required_slots: [semantic_ir_slice]
+---
+# GENERATOR PASS — RBAC ARCHITECTURE
+
+Design role hierarchy and permission matrix at architecture level.
+
+## Semantic IR
+{{ semantic_ir_slice }}
+
+## Entities
+{{ entity_blueprint_slice }}
+
+Return `RBACArchitectureSlice` — policies, not enforcement code.

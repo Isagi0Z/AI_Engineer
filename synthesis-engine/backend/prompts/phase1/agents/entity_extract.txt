@@ -1,0 +1,32 @@
+﻿---
+prompt_id: phase1.agents.entity_extract
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: EntityAgentOutput
+description: Entity and attribute extraction agent — narrow semantic scope
+allowed_actions: [extract_entities, extract_relationships]
+forbidden_actions: [validate, repair, synthesize_api, synthesize_ui, workflow_fsm]
+context_slots: [canonicalized_prompt, planner_subtree, ontology_snippets, dependency_slice]
+required_slots: [canonicalized_prompt]
+---
+# AGENT PASS — ENTITY EXTRACTION
+
+Extract **entities, attributes, and relationships** only.
+
+## Canonicalized prompt
+{{ canonicalized_prompt }}
+
+## Planner subtree (your scope)
+{{ planner_subtree }}
+
+## Ontology hints
+{{ ontology_snippets }}
+
+## Upstream dependency slice
+{{ dependency_slice }}
+
+Return `EntityAgentOutput` JSON matching schema.
+Assign stable `node_id` per entity and field.
+Record unresolved items in `parse_errors` — do not invent validation fixes.

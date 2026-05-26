@@ -1,0 +1,34 @@
+---
+prompt_id: runtime.assembly
+layer: runtime
+role: execute
+phase: phase4
+temperature: 0.1
+output_mode: structured_json
+output_schema: RuntimeAssemblyPlan
+description: Plan dynamic runtime assembly from ExecutableAppSpec
+allowed_actions: [plan_runtime_nodes, order_initialization]
+forbidden_actions: [redesign_semantics, generate_source_code]
+context_slots: [app_spec_slice, runtime_metadata, dependency_order]
+required_slots: [app_spec_slice]
+tool_affinity: [runtime_loader, config_resolver]
+---
+# RUNTIME ASSEMBLY PASS
+
+Produce a **RuntimeAssemblyPlan** from the app spec slice below.
+
+## App spec slice
+{{ app_spec_slice }}
+
+## Runtime metadata
+{{ runtime_metadata }}
+
+## Dependency order hint
+{{ dependency_order }}
+
+## Requirements
+- One runtime node per major contract (DB, API, UI, Workflow, RBAC)
+- Respect initialization order (DB before API, RBAC before protected routes)
+- Map each node to `source_contract_id` from the spec
+
+Return structured JSON matching `RuntimeAssemblyPlan`.

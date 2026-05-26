@@ -1,0 +1,30 @@
+---
+prompt_id: orchestrator.repair_dispatch
+layer: orchestrator
+role: dispatch
+temperature: 0.0
+output_mode: structured_json
+description: Route violations to repair agent categories — no patching
+forbidden_actions: [generate_contract, apply_patch, validate]
+context_slots: [phase_id, violation_summary, repair_history_summary]
+required_slots: [phase_id, violation_summary]
+---
+# REPAIR DISPATCH PASS
+
+Route repair work for phase **{{ phase_id }}**.
+
+Violations: {{ violation_summary }}
+History: {{ repair_history_summary }}
+
+Return JSON:
+```json
+{
+  "repair_agents": ["phase1.semantic_repair"],
+  "scope": "node | subtree",
+  "target_node_ids": ["uuid..."],
+  "strategy": "rephrase | decompose | retry | escalate",
+  "reason": "string"
+}
+```
+
+Do not output patched contracts — repair agents execute in isolated passes.

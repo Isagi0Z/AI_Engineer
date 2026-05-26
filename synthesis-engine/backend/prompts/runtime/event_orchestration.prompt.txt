@@ -1,0 +1,24 @@
+---
+prompt_id: runtime.event_orchestration
+layer: runtime
+role: execute
+phase: phase4
+temperature: 0.1
+output_mode: structured_json
+description: Configure event bus routing between runtime nodes
+context_slots: [event_contracts, runtime_graph_slice]
+required_slots: [event_contracts]
+---
+# EVENT ORCHESTRATION PASS
+
+Wire event routes between runtime nodes from event contracts.
+
+## Event contracts
+{{ event_contracts }}
+
+## Runtime graph
+{{ runtime_graph_slice }}
+
+Produce subscription bindings: publisher → subscribers, with delivery guarantees and idempotency keys.
+
+Return structured JSON — no prose.

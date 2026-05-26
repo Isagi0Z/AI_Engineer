@@ -1,0 +1,27 @@
+﻿---
+prompt_id: phase3.repair.contract_repair
+layer: repair
+role: repair
+phase: phase3
+temperature: 0.1
+output_schema: RepairResult
+context_slots: [repair_subgraph, target_node_ids, validation_violations, cross_contract_deps]
+required_slots: [repair_subgraph, target_node_ids]
+---
+# CONTRACT REPAIR PASS
+
+Repair inconsistent **contract subgraph** (DB/API/UI/RBAC/Workflow) — one layer at a time per targets.
+
+## Targets
+{{ target_node_ids }}
+
+## Violations
+{{ validation_violations }}
+
+## Subgraph
+{{ repair_subgraph }}
+
+## Cross-contract dependencies
+{{ cross_contract_deps }}
+
+Propagate type changes only to dependents listed in violations.

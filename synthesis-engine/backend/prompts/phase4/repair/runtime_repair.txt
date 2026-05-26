@@ -1,0 +1,29 @@
+﻿---
+prompt_id: phase4.repair.runtime_repair
+layer: repair
+role: repair
+phase: phase4
+temperature: 0.1
+output_schema: RepairResult
+description: Self-healing runtime graph hot-patch
+composes_with: [runtime.hot_reload]
+context_slots: [repair_subgraph, target_node_ids, validation_violations, runtime_health]
+required_slots: [repair_subgraph, target_node_ids]
+---
+# RUNTIME REPAIR PASS
+
+Hot-patch failing runtime nodes without full system restart.
+
+## Targets
+{{ target_node_ids }}
+
+## Violations
+{{ validation_violations }}
+
+## Subgraph
+{{ repair_subgraph }}
+
+## Health
+{{ runtime_health }}
+
+Return `RepairResult` suitable for HotPatcher application.

@@ -1,0 +1,26 @@
+﻿---
+prompt_id: phase1.agents.constraint_extract
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: ConstraintAgentOutput
+description: Business rules and invariant extraction agent
+forbidden_actions: [validate, repair, codegen]
+context_slots: [canonicalized_prompt, planner_subtree, dependency_slice]
+required_slots: [canonicalized_prompt]
+---
+# AGENT PASS — CONSTRAINT EXTRACTION
+
+Extract **business rules, invariants, and validation constraints** at semantic level.
+
+## Canonicalized prompt
+{{ canonicalized_prompt }}
+
+## Planner subtree
+{{ planner_subtree }}
+
+## Dependency slice
+{{ dependency_slice }}
+
+Return `ConstraintAgentOutput`.

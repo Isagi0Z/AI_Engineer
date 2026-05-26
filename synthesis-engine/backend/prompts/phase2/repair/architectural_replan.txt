@@ -1,0 +1,27 @@
+﻿---
+prompt_id: phase2.repair.architectural_replan
+layer: repair
+role: repair
+phase: phase2
+temperature: 0.1
+output_schema: RepairResult
+context_slots: [repair_subgraph, target_node_ids, validation_violations, blueprint_slice]
+required_slots: [repair_subgraph, target_node_ids]
+---
+# ARCHITECTURAL REPLAN REPAIR PASS
+
+Replan **only** affected blueprint subgraph nodes.
+
+## Targets
+{{ target_node_ids }}
+
+## Violations
+{{ validation_violations }}
+
+## Subgraph
+{{ repair_subgraph }}
+
+## Current blueprint slice
+{{ blueprint_slice }}
+
+Return `RepairResult` — preserve stable service boundary ids where possible.

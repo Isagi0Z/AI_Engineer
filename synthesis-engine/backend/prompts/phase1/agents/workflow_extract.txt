@@ -1,0 +1,26 @@
+﻿---
+prompt_id: phase1.agents.workflow_extract
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: WorkflowAgentOutput
+description: Workflow and event extraction agent
+forbidden_actions: [validate, repair, rbac_policy, api_design]
+context_slots: [canonicalized_prompt, planner_subtree, dependency_slice]
+required_slots: [canonicalized_prompt]
+---
+# AGENT PASS — WORKFLOW EXTRACTION
+
+Extract **workflows, states, transitions, and domain events**.
+
+## Canonicalized prompt
+{{ canonicalized_prompt }}
+
+## Planner subtree
+{{ planner_subtree }}
+
+## Dependency slice
+{{ dependency_slice }}
+
+Return `WorkflowAgentOutput` with explicit initial/final states and transition triggers.

@@ -1,0 +1,28 @@
+---
+prompt_id: orchestrator.validation_gate
+layer: orchestrator
+role: dispatch
+temperature: 0.0
+output_mode: structured_json
+description: Select which validator categories to run for a phase
+forbidden_actions: [generate, repair, synthesize]
+context_slots: [phase_id, contract_fingerprint, prior_validation_summary]
+required_slots: [phase_id]
+---
+# VALIDATION GATE DISPATCH
+
+For phase **{{ phase_id }}**, choose validator categories to execute.
+
+Prior results: {{ prior_validation_summary }}
+Contract fingerprint: {{ contract_fingerprint }}
+
+Return JSON:
+```json
+{
+  "categories": ["structural", "semantic", "dependency", "rbac", "workflow", "runtime"],
+  "parallel": true,
+  "reason": "string"
+}
+```
+
+Do not emit violation details — validators produce diagnostics.

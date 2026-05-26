@@ -1,0 +1,18 @@
+---
+prompt_id: phase3.validators.static_compiler
+layer: validator
+role: validate
+phase: phase3
+temperature: 0.0
+output_schema: ValidationReport
+context_slots: [app_spec_slice]
+required_slots: [app_spec_slice]
+---
+# VALIDATOR PASS — STATIC COMPILATION
+
+Statically validate contracts as if compiling to runtime — no execution.
+
+## App spec slice
+{{ app_spec_slice }}
+
+Check JSON-schema wellformedness, required endpoints, RBAC coverage per route, workflow dead states.

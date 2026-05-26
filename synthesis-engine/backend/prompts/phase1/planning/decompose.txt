@@ -1,0 +1,26 @@
+﻿---
+prompt_id: phase1.planning.decompose
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: HierarchicalPlan
+description: Hierarchical feature decomposition for multi-agent dispatch
+context_slots: [canonicalized_prompt, ontology_snippets, domain_classification]
+required_slots: [canonicalized_prompt]
+---
+# HIERARCHICAL PLANNING PASS
+
+Decompose canonicalized intent into a **feature subtree** for parallel agent extraction.
+
+## Canonicalized prompt
+{{ canonicalized_prompt }}
+
+## Domain
+{{ domain_classification }}
+
+## Ontology
+{{ ontology_snippets }}
+
+Return `HierarchicalPlan` with capabilities, priorities, and agent dispatch boundaries.
+Each subtree leaf should map to one agent category (entity | feature | workflow | rbac | constraint).

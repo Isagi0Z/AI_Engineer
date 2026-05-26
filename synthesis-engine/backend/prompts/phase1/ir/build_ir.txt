@@ -1,0 +1,26 @@
+﻿---
+prompt_id: phase1.ir.build_ir
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: ValidatedSemanticIR
+description: DSL/IR construction from reconciled agent outputs
+context_slots: [reconciled_graph, agent_outputs_summary, assumptions]
+required_slots: [reconciled_graph]
+---
+# IR CONSTRUCTION PASS
+
+Build `ValidatedSemanticIR` from the reconciled semantic graph.
+
+## Reconciled graph
+{{ reconciled_graph }}
+
+## Agent outputs summary
+{{ agent_outputs_summary }}
+
+## Assumptions
+{{ assumptions }}
+
+Merge nodes, wire `dependency_graph`, preserve all input `node_id` values.
+Do not add architectural or schema layers — semantic IR only.

@@ -1,0 +1,22 @@
+---
+prompt_id: phase1.validators.ir_validator
+layer: validator
+role: validate
+phase: phase1
+temperature: 0.0
+output_schema: ValidationReport
+description: Structural validation of ValidatedSemanticIR
+forbidden_actions: [generate, repair, modify]
+context_slots: [semantic_ir_slice]
+required_slots: [semantic_ir_slice]
+---
+# VALIDATOR PASS — IR STRUCTURE
+
+Audit structural completeness of the semantic IR slice.
+
+## IR slice
+{{ semantic_ir_slice }}
+
+Check: required entities referenced by features, orphan nodes, missing `node_id`, empty dependency graph edges, invalid status transitions.
+
+Emit `ValidationReport` only.

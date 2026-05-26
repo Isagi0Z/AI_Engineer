@@ -1,0 +1,24 @@
+﻿---
+prompt_id: phase1.preprocessing.canonicalize
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: CanonicalizedIntent
+description: Semantic canonicalization — resolve synonyms and ambiguities at phrase level
+context_slots: [normalized_prompt, ontology_snippets]
+required_slots: [normalized_prompt]
+mcp_tool_slots: [mcp_ontology_lookup]
+---
+# CANONICALIZATION PASS
+
+Transform normalized text into **canonical domain vocabulary**.
+
+## Normalized prompt
+{{ normalized_prompt }}
+
+## Ontology snippets (read-only)
+{{ ontology_snippets }}
+
+Resolve synonyms, expand abbreviations, flag unresolved ambiguities in `ambiguity_flags`.
+Do not build the full IR — terminology normalization only.

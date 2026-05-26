@@ -1,0 +1,21 @@
+﻿---
+prompt_id: phase2.generators.data_relationships
+layer: agent
+role: generate
+phase: phase2
+temperature: 0.1
+output_schema: DataRelationshipSlice
+context_slots: [entity_blueprint_slice, semantic_ir_slice]
+required_slots: [entity_blueprint_slice]
+---
+# GENERATOR PASS — DATA RELATIONSHIPS
+
+Synthesize FK semantics, cardinality, and cross-entity integrity rules.
+
+## Entity blueprint
+{{ entity_blueprint_slice }}
+
+## Semantic IR
+{{ semantic_ir_slice }}
+
+Return relationship edges with `node_id` references — not SQL.

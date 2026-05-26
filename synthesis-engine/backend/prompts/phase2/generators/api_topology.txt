@@ -1,0 +1,24 @@
+﻿---
+prompt_id: phase2.generators.api_topology
+layer: agent
+role: generate
+phase: phase2
+temperature: 0.1
+output_schema: APITopologySlice
+context_slots: [capability_slice, entity_blueprint_slice, rbac_architecture_slice]
+required_slots: [capability_slice]
+---
+# GENERATOR PASS — API TOPOLOGY
+
+Plan routes, resources, auth requirements — **no OpenAPI body schemas** (Phase 3).
+
+## Capabilities
+{{ capability_slice }}
+
+## Entities
+{{ entity_blueprint_slice }}
+
+## RBAC
+{{ rbac_architecture_slice }}
+
+Return resource graph and method coverage plan.

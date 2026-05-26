@@ -1,0 +1,26 @@
+---
+prompt_id: phase1.phase_pass
+layer: phase
+role: system
+phase: phase1
+temperature: 0.0
+output_mode: none
+description: Phase 1 pass header — Semantic Understanding Engine
+forbidden_actions: [synthesize_blueprint, emit_db_schema, runtime_config]
+context_slots: []
+---
+# PHASE 1 PASS — SEMANTIC UNDERSTANDING ENGINE
+
+**Input:** Canonicalized user intent  
+**Output:** `ValidatedSemanticIR` (typed semantic graph)
+
+## Pass scope
+- Extract domain semantics (entities, features, workflows, RBAC, constraints)
+- Build semantic dependency graph and reconciled IR
+- Surface ambiguities and assumptions explicitly
+
+## Out of scope
+- API routes, database DDL, UI layouts, runtime deployment
+- Architectural decomposition (Phase 2)
+
+Follow the active unit pass instructions below.

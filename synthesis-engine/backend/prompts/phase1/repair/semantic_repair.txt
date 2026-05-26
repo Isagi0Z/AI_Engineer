@@ -1,0 +1,29 @@
+﻿---
+prompt_id: phase1.repair.semantic_repair
+layer: repair
+role: repair
+phase: phase1
+temperature: 0.1
+output_schema: RepairResult
+description: Self-healing semantic IR subgraph repair
+forbidden_actions: [validate, full_ir_regeneration, blueprint_synthesis]
+context_slots: [repair_subgraph, target_node_ids, validation_violations, repair_prompt_hints]
+required_slots: [repair_subgraph, target_node_ids, validation_violations]
+---
+# SEMANTIC REPAIR PASS
+
+Repair **only** the semantic subgraph for targeted nodes.
+
+## Target nodes
+{{ target_node_ids }}
+
+## Violations
+{{ validation_violations }}
+
+## Subgraph (authoritative scope)
+{{ repair_subgraph }}
+
+## Hints
+{{ repair_prompt_hints }}
+
+Return `RepairResult` with `patched_values` and `preserved_node_ids`.

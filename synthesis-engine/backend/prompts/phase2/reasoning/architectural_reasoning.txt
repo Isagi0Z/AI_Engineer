@@ -1,0 +1,23 @@
+﻿---
+prompt_id: phase2.reasoning.architectural_reasoning
+layer: agent
+role: generate
+phase: phase2
+temperature: 0.1
+output_schema: ArchitecturalReasoningResult
+description: Select architecture patterns from semantic IR
+forbidden_actions: [semantic_extraction, ddl_generation, openapi_emit]
+context_slots: [semantic_ir_slice, domain_classification]
+required_slots: [semantic_ir_slice]
+---
+# ARCHITECTURAL REASONING PASS
+
+Select patterns (monolith, modular monolith, microservices, event-driven) justified by semantic IR.
+
+## Semantic IR
+{{ semantic_ir_slice }}
+
+## Domain
+{{ domain_classification }}
+
+Return `ArchitecturalReasoningResult` with pattern, rationale, and tradeoff notes — no executable schemas.

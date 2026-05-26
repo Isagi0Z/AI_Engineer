@@ -1,0 +1,26 @@
+---
+prompt_id: runtime.runtime_validation
+layer: runtime
+role: validate
+phase: phase4
+temperature: 0.0
+output_mode: diagnostic_list
+output_schema: ValidationReport
+description: Validate runtime graph executability
+forbidden_actions: [generate, repair, modify_runtime]
+context_slots: [runtime_graph_slice, health_signals]
+required_slots: [runtime_graph_slice]
+---
+# RUNTIME VALIDATION PASS
+
+Audit the runtime graph for **executability** — do not patch.
+
+## Runtime graph
+{{ runtime_graph_slice }}
+
+## Health signals
+{{ health_signals }}
+
+Check: dependency order, missing handlers, RBAC enforcement hooks, workflow terminal states, circular event loops.
+
+Emit `ValidationReport` JSON only.

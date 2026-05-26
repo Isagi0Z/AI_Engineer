@@ -1,0 +1,21 @@
+﻿---
+prompt_id: phase2.decomposition.boundary_decompose
+layer: agent
+role: generate
+phase: phase2
+temperature: 0.1
+output_schema: BoundedContextMap
+context_slots: [semantic_ir_slice, domain_architecture_mapping]
+required_slots: [semantic_ir_slice]
+---
+# BOUNDARY DECOMPOSITION PASS
+
+Decompose system into **bounded contexts** with explicit context boundaries.
+
+## Semantic IR
+{{ semantic_ir_slice }}
+
+## Architecture mapping
+{{ domain_architecture_mapping }}
+
+Return `BoundedContextMap` with context ids linked to semantic `node_id` sets.

@@ -1,0 +1,26 @@
+﻿---
+prompt_id: phase3.generators.db_synthesis
+layer: agent
+role: generate
+phase: phase3
+temperature: 0.1
+output_schema: DBSchemaContract
+description: Deterministic DB schema contract synthesis
+forbidden_actions: [semantic_extraction, ui_generation, runtime_start]
+context_slots: [blueprint_slice, canonical_types, dependency_slice]
+required_slots: [blueprint_slice]
+---
+# GENERATOR PASS — DB SCHEMA CONTRACT
+
+Synthesize `DBSchemaContract` from blueprint entity architecture.
+
+## Blueprint slice
+{{ blueprint_slice }}
+
+## Canonical types
+{{ canonical_types }}
+
+## Dependencies
+{{ dependency_slice }}
+
+Map each column to source field `node_id`. Use canonical types only.

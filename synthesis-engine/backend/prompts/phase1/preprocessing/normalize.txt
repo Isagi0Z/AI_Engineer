@@ -1,0 +1,26 @@
+﻿---
+prompt_id: phase1.preprocessing.normalize
+layer: agent
+role: generate
+phase: phase1
+temperature: 0.1
+output_schema: NormalizedPrompt
+description: Cognitive preprocessing — clean and normalize raw user prompt
+allowed_actions: [normalize, tokenize, detect_language]
+forbidden_actions: [extract_entities, validate_ir, synthesize_architecture]
+context_slots: [raw_user_prompt, user_hints]
+required_slots: [raw_user_prompt]
+---
+# PREPROCESSING PASS — NORMALIZE
+
+Normalize the raw user prompt for downstream semantic passes.
+
+## Raw prompt
+{{ raw_user_prompt }}
+
+## Hints
+{{ user_hints }}
+
+Return `NormalizedPrompt` JSON: cleaned text, detected domain hints, removed noise, segment boundaries.
+
+Do not extract entities or features in this pass.

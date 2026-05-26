@@ -1,0 +1,23 @@
+---
+prompt_id: phase1.validators.assumption_validator
+layer: validator
+role: validate
+phase: phase1
+temperature: 0.0
+output_schema: ValidationReport
+description: Validate assumption records are explicit and justified
+forbidden_actions: [generate, repair, infer_new_assumptions]
+context_slots: [semantic_ir_slice, assumption_records]
+required_slots: [assumption_records]
+---
+# VALIDATOR PASS — ASSUMPTIONS
+
+Verify all assumptions are documented, scoped, and justified.
+
+## Assumptions
+{{ assumption_records }}
+
+## IR slice
+{{ semantic_ir_slice }}
+
+Report hidden assumptions (fields populated without assumption records) as violations.

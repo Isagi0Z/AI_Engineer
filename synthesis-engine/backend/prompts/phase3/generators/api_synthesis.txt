@@ -1,0 +1,24 @@
+﻿---
+prompt_id: phase3.generators.api_synthesis
+layer: agent
+role: generate
+phase: phase3
+temperature: 0.1
+output_schema: APIContract
+context_slots: [blueprint_slice, db_schema_slice, canonical_types]
+required_slots: [blueprint_slice]
+---
+# GENERATOR PASS — API CONTRACT
+
+Synthesize `APIContract` aligned with DB schema and API topology.
+
+## Blueprint
+{{ blueprint_slice }}
+
+## DB schema slice
+{{ db_schema_slice }}
+
+## Canonical types
+{{ canonical_types }}
+
+Request/response schemas must reference canonical field types.

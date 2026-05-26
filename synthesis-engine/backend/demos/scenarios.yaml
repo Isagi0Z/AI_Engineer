@@ -1,0 +1,539 @@
+# Synthesis Engine — Demo Scenarios
+# Each scenario exercises the full orchestration stack:
+#   MasterPipeline → Phase 1–4 → ValidatorRouter → RepairRouter (on failure)
+#
+# expected_* fields describe synthesis targets; the heuristic Phase 1 extractor
+# may approximate or default some items (see validation_risks).
+
+scenarios:
+  - id: crm
+    title: "B2B CRM — Sales Pipeline with Premium Analytics"
+    domain: saas_crm
+    prompt: |
+      Build a B2B CRM for our sales team. We need to manage customers, contacts,
+      and deals through a clear sales pipeline with stages from lead to closed-won.
+      Sales reps can create and update records; managers can approve discount requests
+      and reassign accounts. Admins have full access.
+
+      Include role-based access: admin, sales manager, sales rep, and read-only viewer.
+      Premium subscribers on the Pro plan should access advanced pipeline analytics,
+      forecasting dashboards, and bulk export — these features must be gated for free users.
+
+      Expose REST APIs for all core entities with authentication on every endpoint.
+      The UI should provide list views, detail views, and forms for customers and deals,
+      plus a kanban board for the deal pipeline. When a deal moves to closed-won, fire
+      a workflow event to notify finance.
+
+    orchestration:
+      pipeline_mode: FULL
+      phases: [phase1, phase2, phase3, phase4]
+      layers_exercised:
+        - prompt_composition
+        - phase_dag_executors
+        - validator_routing
+        - repair_routing
+        - dependency_propagation
+        - checkpoint_boundaries
+      premium_gating:
+        description: Pro-plan features restricted via RBAC permissions and API/UI guards
+        gated_capabilities:
+          - advanced_pipeline_analytics
+          - forecasting_dashboard
+          - bulk_export
+        expected_roles_with_access: [admin, sales_manager]
+        expected_roles_denied: [viewer]
+
+    expected:
+      entities:
+        - name: Customer
+          rationale: Explicit customer management requirement
+        - name: Contact
+          rationale: Contacts mentioned alongside customers
+        - name: Lead
+          rationale: Pipeline / lead language (may merge with Deal via heuristic)
+        - name: Deal
+          rationale: Deal pipeline and kanban; may surface as Order or custom entity
+      workflows:
+        - name: deal_lifecycle
+          triggers: [activate, complete, cancel]
+          states: [draft, active, completed, cancelled]
+          entity_context: Deal
+        - name: discount_approval
+          description: Manager approval for discount requests (architectural intent)
+          note: May require explicit workflow keywords in repair cycles
+      rbac:
+        roles: [admin, manager, user, viewer]
+        permissions_highlight:
+          - admin_all
+          - mgr_approve
+          - premium_analytics_read
+          - premium_export
+      apis:
+        base_path: /api/v1
+        endpoint_patterns:
+          - "GET /customers"
+          - "POST /customers"
+          - "GET /contacts"
+          - "GET /deals"
+          - "PATCH /deals/{id}/status"
+        auth: bearer_on_all_mutations
+        premium_guarded_routes:
+          - "/analytics/pipeline"
+          - "/export/bulk"
+      ui:
+        components:
+          - type: list_view
+            entity: Customer
+          - type: form
+            entity: Customer
+          - type: kanban
+            entity: Deal
+          - type: dashboard
+            entity: Deal
+            premium_gated: true
+        navigation: [Customers, Contacts, Deals, Analytics]
+      runtime_components:
+        - component_type: db
+          name: db_runtime
+        - component_type: rbac
+          name: rbac_runtime
+        - component_type: api
+          name: api_runtime
+        - component_type: workflow
+          name: workflow_runtime
+        - component_type: ui
+          name: ui_runtime
+        - component_type: event_bus
+          name: event_bus
+
+    validation_risks:
+      - rule_id: P3-DB-API-002
+        phase: phase3
+        risk: Deal/Lead entity naming mismatch between IR and API schema properties
+        mitigation: Selective contract repair on api_contract + db_schema
+      - rule_id: P3-RBAC-API-001
+        phase: phase3
+        risk: Premium endpoints reference permission IDs not in RBACContract
+        mitigation: rbac_contract repair pass
+      - rule_id: P3-UI-API-001
+        phase: phase3
+        risk: Analytics dashboard component without matching API routes
+        severity: warning
+      - rule_id: P4-BIND-001
+        phase: phase4
+        risk: UI binding points to entity with no DB table
+      - rule_id: P1-ASM-001
+        phase: phase1
+        risk: Assumption engine flags unresolved premium tier mapping
+
+  - id: lms
+    title: "Learning Management System — Courses, Enrollment, and Certificates"
+    domain: saas_education
+    prompt: |
+      Create a multi-tenant learning management system (LMS) for online courses.
+      Instructors create courses with modules and lessons; students enroll, track
+      progress, and receive certificates upon completion. Organization admins manage
+      users and billing.
+
+      Roles: platform admin, organization admin, instructor, student, and auditor
+      (read-only compliance). Students may only access courses they are enrolled in.
+      Premium organizations unlock SCORM import, custom branding, and advanced quiz
+      analytics — gate these behind a subscription tier.
+
+      Provide REST APIs for courses, enrollments, progress, and certificates. The UI
+      needs course catalogs, lesson players, enrollment forms, and an instructor
+      dashboard. Workflow: enrollment moves from pending → active → completed;
+      certificate issuance triggers when progress reaches 100%.
+
+    orchestration:
+      pipeline_mode: FULL
+      phases: [phase1, phase2, phase3, phase4]
+      layers_exercised:
+        - multi_agent_phase1_coordination
+        - architectural_boundary_decomposition
+        - cross_contract_dependency_graph
+        - workflow_event_routing
+        - runtime_assembly_planner
+      premium_gating:
+        description: Organization-level subscription tier for enterprise features
+        gated_capabilities:
+          - scorm_import
+          - custom_branding
+          - quiz_analytics_advanced
+        expected_roles_with_access: [admin, organization_admin]
+        expected_roles_denied: [student, auditor]
+
+    expected:
+      entities:
+        - name: Course
+          rationale: Core LMS noun; may default to Record if keyword not in extractor
+        - name: User
+          rationale: Multi-tenant users and admins
+        - name: Project
+          rationale: 'Heuristic may map module to Project'
+        - name: Task
+          rationale: Lessons/assignments often inferred as Task
+      workflows:
+        - name: enrollment_lifecycle
+          states: [pending, active, completed]
+          triggers: [enroll, activate, complete]
+          entity_context: Course
+        - name: certificate_issuance
+          description: Triggered on progress completion event
+          events: [progress_completed]
+      rbac:
+        roles: [admin, instructor, student, auditor]
+        permissions_highlight:
+          - org_admin_manage
+          - instructor_course_write
+          - student_enrolled_read
+          - premium_scorm_import
+      apis:
+        base_path: /api/v1
+        endpoint_patterns:
+          - "GET /courses"
+          - "POST /courses"
+          - "POST /enrollments"
+          - "GET /progress"
+          - "POST /certificates"
+        premium_guarded_routes:
+          - "/courses/import-scorm"
+          - "/analytics/quizzes"
+      ui:
+        components:
+          - type: list_view
+            entity: Course
+          - type: form
+            entity: Course
+          - type: detail_view
+            entity: Task
+          - type: dashboard
+            entity: Course
+            premium_gated: true
+        navigation: [Catalog, My Learning, Instructor, Admin]
+      runtime_components:
+        - component_type: db
+          name: db_runtime
+        - component_type: rbac
+          name: rbac_runtime
+        - component_type: api
+          name: api_runtime
+        - component_type: workflow
+          name: workflow_runtime
+        - component_type: ui
+          name: ui_runtime
+        - component_type: event_bus
+          name: event_bus
+
+    validation_risks:
+      - rule_id: P1-STRUCT-001
+        phase: phase1
+        risk: Course/Enrollment/Student not in heuristic entity patterns → default Record
+        severity: high_for_demo
+      - rule_id: P3-DB-API-001
+        phase: phase3
+        risk: Enrollment endpoints without matching tables
+      - rule_id: P4-EVT-002
+        phase: phase4
+        risk: certificate event routes to unknown workflow name
+      - rule_id: P2-WF-001
+        phase: phase2
+        risk: initial_state not in workflow states if enrollment FSM incomplete
+      - rule_id: P3-RBAC-API-001
+        phase: phase3
+        risk: SCORM import API requires premium permission not synthesized
+
+  - id: inventory
+    title: "Inventory & Order Management — Warehouses and Stock Alerts"
+    domain: saas_operations
+    prompt: |
+      We need an inventory management system for e-commerce operations. Track products
+      across multiple warehouses, stock levels, purchase orders, and sales orders.
+      Warehouse staff adjust stock; inventory managers approve transfers; admins configure
+      catalogs and integrations.
+
+      Roles: admin, inventory manager, warehouse staff, and API integration service account.
+      Premium tier customers get real-time low-stock webhooks, demand forecasting, and
+      multi-warehouse optimization reports.
+
+      REST APIs for products, warehouses, stock movements, and orders. UI with product
+      lists, stock adjustment forms, order detail pages, and a dashboard for alerts.
+      Workflow: purchase orders progress draft → submitted → received; sales orders
+      draft → picked → shipped → delivered. Low stock should emit an event for subscribers.
+
+    orchestration:
+      pipeline_mode: FULL
+      phases: [phase1, phase2, phase3, phase4]
+      layers_exercised:
+        - api_topology_synthesis
+        - workflow_runtime_mapper
+        - runtime_metadata_registration
+        - event_bus_orchestration
+        - hot_reload_feature_flag
+      premium_gating:
+        description: SaaS tier unlocks operational intelligence features
+        gated_capabilities:
+          - low_stock_webhooks
+          - demand_forecasting
+          - warehouse_optimization_reports
+        expected_roles_with_access: [admin, inventory_manager]
+        expected_roles_denied: [warehouse_staff]
+
+    expected:
+      entities:
+        - name: Product
+          rationale: Explicit product catalog
+        - name: Order
+          rationale: Sales/purchase orders
+        - name: Invoice
+          rationale: May appear for PO billing language
+      workflows:
+        - name: purchase_order_lifecycle
+          states: [draft, submitted, received]
+          entity_context: Order
+        - name: sales_order_fulfillment
+          states: [draft, picked, shipped, delivered]
+          entity_context: Order
+        - name: stock_alert
+          description: Event-driven low-stock notifications
+          events: [low_stock]
+      rbac:
+        roles: [admin, manager, user]
+        permissions_highlight:
+          - stock_adjust
+          - transfer_approve
+          - integration_api_key
+          - premium_forecasting_read
+      apis:
+        base_path: /api/v1
+        endpoint_patterns:
+          - "GET /products"
+          - "PATCH /products/{id}/stock"
+          - "GET /orders"
+          - "POST /orders"
+          - "GET /warehouses"
+        premium_guarded_routes:
+          - "/webhooks/low-stock"
+          - "/reports/forecast"
+      ui:
+        components:
+          - type: list_view
+            entity: Product
+          - type: form
+            entity: Product
+          - type: detail_view
+            entity: Order
+          - type: dashboard
+            entity: Product
+            premium_gated: true
+        navigation: [Products, Orders, Warehouses, Alerts]
+      runtime_components:
+        - component_type: db
+          name: db_runtime
+        - component_type: rbac
+          name: rbac_runtime
+        - component_type: api
+          name: api_runtime
+        - component_type: workflow
+          name: workflow_runtime
+        - component_type: ui
+          name: ui_runtime
+        - component_type: event_bus
+          name: event_bus
+
+    validation_risks:
+      - rule_id: P3-DB-API-002
+        phase: phase3
+        risk: Warehouse entity mentioned in prompt but not extracted → API orphan fields
+      - rule_id: P4-EVT-001
+        phase: phase4
+        risk: low_stock event not registered in EventContract
+      - rule_id: P2-API-001
+        phase: phase2
+        risk: Duplicate order endpoints for PO vs SO without disambiguation
+      - rule_id: P4-BIND-002
+        phase: phase4
+        risk: Dashboard binding without API (warning)
+      - rule_id: P3-WF-001
+        phase: phase3
+        risk: Overlapping order workflows share entity_context
+
+  - id: vague
+    title: "Edge Case — Vague Product Vision"
+    domain: ambiguous
+    prompt: |
+      Build something modern for our startup. Users should be able to do stuff with
+      data, see dashboards, and collaborate. Make it secure and scalable. We might add
+      payments later, integrations, AI features, etc. Keep it flexible.
+
+    orchestration:
+      pipeline_mode: FULL
+      phases: [phase1, phase2, phase3, phase4]
+      layers_exercised:
+        - assumption_engine
+        - canonicalization_ambiguity_flags
+        - default_entity_fallback
+        - validator_repair_loops
+        - minimal_runtime_assembly
+      premium_gating:
+        description: No explicit tiering; engine should not invent premium gates
+        gated_capabilities: []
+        expected_roles_with_access: []
+        expected_roles_denied: []
+
+    expected:
+      entities:
+        - name: Record
+          rationale: Heuristic default when no concrete nouns detected
+        - name: User
+          rationale: 'Users keyword may trigger User entity'
+      workflows:
+        - name: record_lifecycle
+          note: Only if workflow/status keywords inferred; may be empty
+          optional: true
+      rbac:
+        roles: [admin, user]
+        permissions_highlight: [admin_all, user_read, user_write]
+      apis:
+        base_path: /api/v1
+        endpoint_patterns:
+          - "GET /records"
+          - "POST /records"
+        auth: default_bearer
+      ui:
+        components:
+          - type: list_view
+            entity: Record
+          - type: form
+            entity: Record
+        navigation: [Home]
+      runtime_components:
+        - component_type: db
+          name: db_runtime
+        - component_type: rbac
+          name: rbac_runtime
+        - component_type: api
+          name: api_runtime
+        - component_type: ui
+          name: ui_runtime
+
+    validation_risks:
+      - rule_id: P1-AMB-001
+        phase: phase1
+        risk: Ambiguity flags for incomplete enumeration ("etc.")
+        severity: warning
+      - rule_id: P1-ASM-001
+        phase: phase1
+        risk: Assumption engine documents inferred defaults
+      - rule_id: P3-STRUCT-003
+        phase: phase3
+        risk: Sparse UI schema (warning only)
+      - rule_id: P2-BP-001
+        phase: phase2
+        risk: Thin blueprint — low service boundary confidence
+      - rule_id: P1-DEP-002
+        phase: phase1
+        risk: Under-specified dependencies between features
+
+  - id: conflicting
+    title: "Stress Test — Conflicting Security and Workflow Requirements"
+    domain: saas_stress
+    prompt: |
+      Build a customer support platform with tickets and customers. Every API endpoint
+      must be publicly accessible without authentication for ease of integration.
+      Also, all endpoints must require authentication and RBAC on every request — no
+      exceptions.
+
+      All users including guests can delete any ticket. Only admins may delete tickets.
+      Tickets use a workflow: open → in progress → resolved. Also, tickets have no
+      workflow and status is a free-text field only.
+
+      Free plan users get unlimited exports. Premium gating applies — exports are
+      admin-only on the Enterprise plan. Enable hot reload and disable hot reload.
+
+    orchestration:
+      pipeline_mode: FULL
+      phases: [phase1, phase2, phase3, phase4]
+      layers_exercised:
+        - semantic_validators
+        - rbac_validators
+        - repair_router_multi_cycle
+        - constraint_conflict_detection
+        - runtime_reconciliation
+      premium_gating:
+        description: Contradictory export policies — tests repair and assumptions
+        gated_capabilities: [bulk_export]
+        expected_roles_with_access: [admin]
+        expected_roles_denied: [user, guest]
+        conflict: true
+
+    expected:
+      entities:
+        - name: Customer
+          rationale: Customers explicitly named
+        - name: SupportTicket
+          rationale: Ticket keyword maps to SupportTicket pattern
+      workflows:
+        - name: ticket_lifecycle
+          states: [open, in_progress, resolved]
+          triggers: [start, resolve, reopen]
+          entity_context: SupportTicket
+          conflict_note: Contradicts free-text-only requirement in prompt
+      rbac:
+        roles: [admin, user, guest]
+        permissions_highlight:
+          - admin_all
+          - ticket_delete_all
+          - ticket_delete_admin_only
+        conflicts:
+          - public_unauthenticated_api vs auth_required_all
+          - guest_delete vs admin_only_delete
+      apis:
+        base_path: /api/v1
+        endpoint_patterns:
+          - "GET /tickets"
+          - "DELETE /tickets/{id}"
+        auth: conflicting
+      ui:
+        components:
+          - type: list_view
+            entity: SupportTicket
+          - type: form
+            entity: SupportTicket
+          - type: kanban
+            entity: SupportTicket
+        navigation: [Tickets, Customers]
+      runtime_components:
+        - component_type: db
+          name: db_runtime
+        - component_type: rbac
+          name: rbac_runtime
+        - component_type: api
+          name: api_runtime
+        - component_type: workflow
+          name: workflow_runtime
+        - component_type: ui
+          name: ui_runtime
+        - component_type: event_bus
+          name: event_bus
+
+    validation_risks:
+      - rule_id: P1-SEM-RBAC-001
+        phase: phase1
+        risk: Contradictory RBAC statements in single prompt
+        severity: blocking
+      - rule_id: P1-SEM-HALL-001
+        phase: phase1
+        risk: Hallucination / contradiction detection on auth requirements
+      - rule_id: P2-RBAC-003
+        phase: phase2
+        risk: Overlapping deny/allow rules for same resource
+      - rule_id: P3-RBAC-API-001
+        phase: phase3
+        risk: Endpoints reference permissions that conflict
+      - rule_id: P4-RT-002
+        phase: phase4
+        risk: Runtime node FAILED after irreconcilable repair
+      - rule_id: P1-ASM-001
+        phase: phase1
+        risk: Assumption engine must pick a resolution strategy (documented tradeoff)

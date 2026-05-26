@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --color-panel: #0d1117;
+  --color-panel-border: #21262d;
+  --color-accent: #3fb950;
+  --color-accent-dim: #238636;
+  --color-warn: #d29922;
+  --color-error: #f85149;
+  --color-muted: #8b949e;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #010409;
+  color: #c9d1d9;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 4px;
+}
